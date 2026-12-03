@@ -1423,7 +1423,8 @@ bool RandomItemMgr::IsValidItem(ItemTemplate const* proto)
         (1 << (RACE_GNOME - 1))         |
         (1 << (RACE_TROLL - 1))         |
         (1 << (RACE_BLOODELF - 1))      |
-        (1 << (RACE_DRAENEI - 1));
+        (1 << (RACE_DRAENEI - 1))       |
+        (1 << (RACE_HIGHELF - 1));
 
     // check race-restricted items
     if ((proto->AllowableRace & RACEMASK_ALL_PLAYABLE) == 0)

@@ -1652,7 +1652,7 @@ void TravelNodeMap::generateNpcNodes()
 void TravelNodeMap::generateStartNodes()
 {
     std::map<uint8, std::string> startNames;
-    startNames[RACE_HUMAN] = "Human";
+    startNames[RACE_HUMAN] = "Human and High Elf";
     startNames[RACE_ORC] = "Orc and Troll";
     startNames[RACE_DWARF] = "Dwarf and Gnome";
     startNames[RACE_NIGHTELF] = "Night Elf";
@@ -1660,6 +1660,7 @@ void TravelNodeMap::generateStartNodes()
     startNames[RACE_TAUREN] = "Tauren";
     startNames[RACE_GNOME] = "Dwarf and Gnome";
     startNames[RACE_TROLL] = "Orc and Troll";
+    startNames[RACE_HIGHELF] = "Human and High Elf";
 
     for (uint32 i = 0; i < sRaceMgr->GetMaxRaces(); i++)
     {

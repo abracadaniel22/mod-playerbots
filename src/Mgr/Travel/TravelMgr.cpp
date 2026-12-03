@@ -2523,6 +2523,7 @@ void TravelMgr::LoadQuestTravelTable()
         startNames[RACE_TROLL] = "Orc and Troll";
         startNames[RACE_DRAENEI] = "Draenei";
         startNames[RACE_BLOODELF] = "Blood Elf";
+        startNames[RACE_HIGHELF] = "High Elf";
 
         for (uint32 i = 0; i < MAX_RACES; i++)
         {

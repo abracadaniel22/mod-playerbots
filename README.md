@@ -17,6 +17,9 @@
     <img src="https://github.com/mod-playerbots/mod-playerbots/actions/workflows/windows_build.yml/badge.svg">
 </div>
 
+# About this fork
+This is a mod-playerbots fork that adds Playerbots compatibility support for the [AzerothCore High Elf custom race](https://github.com/abracadaniel22/azerothcore-highelf) mod.
+
 # Playerbots Module
 `mod-playerbots` is an [AzerothCore](https://www.azerothcore.org/) module that adds player-like bots to a server. The project is based off [IKE3's Playerbots](https://github.com/ike3/mangosbot).
 

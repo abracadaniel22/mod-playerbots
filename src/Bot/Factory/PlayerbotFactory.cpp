@@ -4149,6 +4149,10 @@ void PlayerbotFactory::InitMounts()
             slow = {33660, 35020, 35022, 35018};
             fast = {35025, 35025, 35027};
             break;
+        case RACE_HIGHELF: // decided to keep this explicit for clarity, but technically not needed
+            slow = {470, 6648, 458, 472};
+            fast = {23228, 23227, 23229};
+            break;
         default:
             if (bot->GetTeamId() == TEAM_HORDE)
             { // Orc mounts
