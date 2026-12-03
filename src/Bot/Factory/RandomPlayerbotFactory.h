@@ -50,6 +50,7 @@ public:
     };
 
     static constexpr NameRaceAndGender CombineRaceAndGender(uint8 race, uint8 gender);
+    uint8 SelectAvailableRace(uint8 cls, bool alliance);
 
     RandomPlayerbotFactory() {};
     virtual ~RandomPlayerbotFactory() {}
@@ -93,4 +94,17 @@ private:
     static inline std::atomic<bool> _arenaTeamNamesLocalized{false};
 };
 
+class RaceSelectionTracker
+{
+public:
+    RaceSelectionTracker(uint32 totalBots);
+
+    bool CanCreate(uint8 race) const;
+    void Increment(uint8 race);
+
+private:
+    uint32 totalAlliance;
+    std::unordered_map<uint8, uint32> maxPerRace;
+    std::unordered_map<uint8, uint32> currentCount;
+};
 #endif

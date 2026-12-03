@@ -48,6 +48,73 @@ void RandomPlayerbotFactory::LoadLocalizedNameColumns()
     _arenaTeamNamesLocalized = hasDefaultLocaleColumn("playerbots_arena_team_names");
 }
 
+RaceSelectionTracker* tracker;
+const std::unordered_map<uint8, float> allianceRacePercentages = {
+    {RACE_HUMAN,     22.25f},
+    {RACE_DWARF,     22.25f},
+    {RACE_NIGHTELF,  22.25f},
+    {RACE_GNOME,     10.0f},
+    {RACE_DRAENEI,   1.0f},
+    {RACE_HIGHELF,   22.25f}
+};
+
+RaceSelectionTracker::RaceSelectionTracker(uint32 totalBots)
+{
+    totalAlliance = totalBots / 2;
+    for (auto const& [race, percent] : allianceRacePercentages)
+    {
+        maxPerRace[race] = static_cast<uint32>((percent / 100.0f) * totalAlliance);
+        currentCount[race] = 0;
+    }
+}
+
+bool RaceSelectionTracker::CanCreate(uint8 race) const
+{
+    if (!IsAlliance(race))
+        return true;
+
+    auto it = maxPerRace.find(race);
+    if (it == maxPerRace.end())
+        return false;
+
+    return currentCount.at(race) < it->second;
+}
+
+void RaceSelectionTracker::Increment(uint8 race)
+{
+    if (!IsAlliance(race))
+        return;
+
+    if (currentCount.find(race) != currentCount.end())
+        currentCount[race]++;
+}
+
+uint8 RandomPlayerbotFactory::SelectAvailableRace(uint8 cls, bool alliance)
+{
+    std::vector<uint8> candidates;
+
+    for (uint8 race = RACE_HUMAN; race < sRaceMgr->GetMaxRaces(); ++race)
+    {
+        // skip disabled with config races
+        if ((1 << (race - 1)) & sWorld->getIntConfig(CONFIG_CHARACTER_CREATING_DISABLED_RACEMASK))
+            continue;
+
+        if (IsAlliance(race) != alliance)
+            continue;
+
+        if (!IsValidRaceClassCombination(race, cls, sWorld->getIntConfig(CONFIG_EXPANSION)))
+            continue;
+
+        if (tracker->CanCreate(race))
+            candidates.push_back(race);
+    }
+
+    if (candidates.empty())
+        return RACE_NONE;
+
+    return candidates[urand(0, candidates.size() - 1)];
+}
+
 std::string RandomPlayerbotFactory::GetGuildNameSelector(std::string const& column)
 {
     return GetLocalizedNameSelector(_guildNamesLocalized, column);
@@ -115,30 +182,15 @@ Player* RandomPlayerbotFactory::CreateRandomBot(WorldSession* session, uint8 cls
 
     const bool alliance = static_cast<bool>(urand(0, 1));
 
-    std::vector<uint8> raceOptions;
-    for (uint8 race = RACE_HUMAN; race < sRaceMgr->GetMaxRaces(); ++race)
+    uint8 race = SelectAvailableRace(cls, alliance);
+    if (race == RACE_NONE)
     {
-        // skip disabled with config races
-        if ((1 << (race - 1)) & sWorld->getIntConfig(CONFIG_CHARACTER_CREATING_DISABLED_RACEMASK))
-            continue;
-
-        // Try to get 50/50 faction distribution for random bot population balance.
-        // Without this check, races from the faction with more class options would dominate.
-        if (alliance == IsAlliance(race))
-        {
-            if (IsValidRaceClassCombination(race, cls, sWorld->getIntConfig(CONFIG_EXPANSION)))
-                raceOptions.push_back(race);
-        }
-    }
-
-    if (raceOptions.empty())
-    {
-        LOG_ERROR("playerbots", "No races are available for class: {}", cls);
+        LOG_WARN("playerbots", "No race available for class {} with current distribution limits", cls);
         return nullptr;
     }
 
-    const uint8 race = raceOptions[urand(0, raceOptions.size() - 1)];
-    const uint8 gender = urand(0, 1) ? GENDER_MALE : GENDER_FEMALE;
+    // Female dwarves don't exist
+    uint8 gender = (race == RACE_DWARF) ? GENDER_MALE : (urand(0, 1) ? GENDER_MALE : GENDER_FEMALE);
     const auto raceAndGender = CombineRaceAndGender(race, gender);
 
     std::string name;
@@ -655,6 +707,8 @@ void RandomPlayerbotFactory::CreateRandomBots()
     // Calculates the total number of required accounts.
     uint32 totalAccountCount = CalculateTotalAccountCount();
     uint32 timer = getMSTime();
+    int maxBots = sPlayerbotAIConfig.MaxRandomBots;
+    tracker = new RaceSelectionTracker(maxBots);
 
     for (uint32 accountNumber = 0; accountNumber < totalAccountCount; ++accountNumber)
     {
@@ -780,6 +834,7 @@ void RandomPlayerbotFactory::CreateRandomBots()
                 continue;
             }
 
+            tracker->Increment(playerBot->getRace());
             playerBot->SaveToDB(true, false);
             sCharacterCache->AddCharacterCacheEntry(playerBot->GetGUID(), accountId, playerBot->GetName(),
                                                     playerBot->getGender(), playerBot->getRace(),
