@@ -843,6 +843,7 @@ std::string ChatReplyAction::GenerateReplyMessage(Player* bot, std::string& inco
         {
             switch (verb_type)
             {
+            /*
             case 1:
             {
                 uint32 rnd = urand(0, 3);
@@ -902,6 +903,7 @@ std::string ChatReplyAction::GenerateReplyMessage(Player* bot, std::string& inco
                 found = true;
                 break;
             }
+            */
             case 3:
             {
                 uint32 rnd = urand(0, 8);
@@ -948,6 +950,7 @@ std::string ChatReplyAction::GenerateReplyMessage(Player* bot, std::string& inco
     }
     else if (!found)
     {
+        /*
         switch (verb_type)
         {
         case 1:
@@ -1017,6 +1020,7 @@ std::string ChatReplyAction::GenerateReplyMessage(Player* bot, std::string& inco
             break;
         }
         }
+        */
     }
 
     if (!found)

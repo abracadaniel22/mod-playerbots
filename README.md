@@ -20,6 +20,12 @@
 # About this fork
 This is a mod-playerbots fork that adds Playerbots compatibility support for the [AzerothCore High Elf custom race](https://github.com/abracadaniel22/azerothcore-highelf) mod.
 
+## About this custom branch
+This is not a stable or releasable branch. This branch extends the highelf branch and contains Abracadaniel22's own personal customizations for personal use:
+- Hardcoded race distribution for alliance (less gnomes and almost no draenei)
+- Only one dwarf body type
+- Removed some of the sloppy bot random chatter
+
 # Playerbots Module
 `mod-playerbots` is an [AzerothCore](https://www.azerothcore.org/) module that adds player-like bots to a server. The project is based off [IKE3's Playerbots](https://github.com/ike3/mangosbot).
 
