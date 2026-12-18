@@ -111,6 +111,19 @@ bool LoseAggroTrigger::IsActive()
     Unit* target = AI_VALUE(Unit*, "current target");
     if (target && target->IsPlayer())
         return false;  // players have no threat: taunts only waste the cooldown
+
+    // Don't taunt a mob that is currently tanked by a real-player main tank.
+    // Encounter strategies that must taunt bypass this trigger entirely.
+    if (Unit* victim = target->GetVictim())
+    {
+        if (Player* victimPlayer = victim->ToPlayer())
+        {
+            WorldSession* session = victimPlayer->GetSession();
+            if (session && !session->IsHeadless() && PlayerbotAI::IsExplicitMainTank(victimPlayer))
+                return false;
+        }
+    }
+
     return !AI_VALUE2(bool, "has aggro", "current target");
 }
 
