@@ -114,13 +114,16 @@ bool LoseAggroTrigger::IsActive()
 
     // Don't taunt a mob that is currently tanked by a real-player main tank.
     // Encounter strategies that must taunt bypass this trigger entirely.
-    if (Unit* victim = target->GetVictim())
+    if (target)
     {
-        if (Player* victimPlayer = victim->ToPlayer())
+        if (Unit* victim = target->GetVictim())
         {
-            WorldSession* session = victimPlayer->GetSession();
-            if (session && !session->IsHeadless() && PlayerbotAI::IsExplicitMainTank(victimPlayer))
-                return false;
+            if (Player* victimPlayer = victim->ToPlayer())
+            {
+                WorldSession* session = victimPlayer->GetSession();
+                if (session && !session->IsHeadless() && PlayerbotAI::IsExplicitMainTank(victimPlayer))
+                    return false;
+            }
         }
     }
 
